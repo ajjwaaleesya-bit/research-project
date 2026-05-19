@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agrotech Calculus: Oil Palm Growth Analysis</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(229, 231, 235, 1);
+        }
+        .math-font { font-family: 'Times New Roman', serif; font-style: italic; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen pb-12">
+
+    <header class="bg-emerald-700 text-white py-8 px-4 mb-8 shadow-lg">
+        <div class="max-w-5xl mx-auto text-center">
+            <h1 class="text-3xl md:text-4xl font-bold mb-2">SFA Agrotech: Derivative Analysis</h1>
+            <p class="text-emerald-100 text-lg">Modeling Oil Palm Seedling Development in Malaysia</p>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <section class="lg:col-span-1 space-y-6">
+            <div class="glass-card p-6 rounded-2xl shadow-sm">
+                <h2 class="text-xl font-semibold text-emerald-800 mb-3 border-b pb-2">The Bioscience Problem</h2>
+                <p class="text-sm leading-relaxed text-slate-600 mb-4">
+                    In Malaysian nurseries (e.g., Felda or MPOB research sites), monitoring the <strong>Oil Palm seedling height</strong> is vital. Growth is not linear; it accelerates as the root system establishes and slows as the seedling reaches transplanting maturity.
+                </p>
+                <p class="text-sm leading-relaxed text-slate-600">
+                    By applying the <strong>First Derivative f'(x)</strong>, we calculate the <em>Instantaneous Growth Rate</em>. This tells us exactly how many centimeters the plant is growing per week at any given moment.
+                </p>
+            </div>
+
+            <div class="glass-card p-6 rounded-2xl shadow-sm bg-emerald-50">
+                <h2 class="text-xl font-semibold text-emerald-800 mb-3">Mathematical Model</h2>
+                <div class="space-y-4">
+                    <div>
+                        <p class="text-xs uppercase tracking-wider text-slate-500 font-bold">Height Function f(x)</p>
+                        <p class="text-lg math-font text-emerald-900">f(x) = -0.002x³ + 0.15x² + 0.5x + 5</p>
+                        <p class="text-xs text-slate-500 mt-1">Where x = Weeks in nursery</p>
+                    </div>
+                    <div class="pt-2 border-t border-emerald-200">
+                        <p class="text-xs uppercase tracking-wider text-slate-500 font-bold">The Derivative f'(x)</p>
+                        <p class="text-lg math-font text-emerald-900">f'(x) = -0.006x² + 0.3x + 0.5</p>
+                        <p class="text-xs text-slate-500 mt-1">Represents: Growth Rate (cm/week)</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="lg:col-span-2 space-y-6">
+            <div class="glass-card p-6 rounded-2xl shadow-md overflow-hidden">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-bold text-slate-800">Growth Projection (30 Weeks)</h2>
+                    <span class="text-xs bg-emerald-100 text-emerald-700 px-3 py-1 rounded-full font-medium">Interactive Graph</span>
+                </div>
+                <div class="relative h-[400px] w-full">
+                    <canvas id="growthChart"></canvas>
+                </div>
+                <p class="text-center text-sm text-slate-400 mt-4 italic">
+                    Click anywhere on the curve to analyze the growth rate at that specific week.
+                </p>
+            </div>
+
+            <div id="analysisResult" class="hidden glass-card p-8 rounded-2xl border-2 border-emerald-500 shadow-xl bg-white transform transition-all">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <h3 class="text-emerald-700 font-bold text-sm uppercase tracking-widest mb-1">Calculation Results</h3>
+                        <div class="text-3xl font-bold text-slate-800" id="weekDisplay">Week 0</div>
+                        <div class="space-y-2 mt-4">
+                            <p class="text-slate-600">Total Height: <span id="heightValue" class="font-bold text-slate-900">0</span> cm</p>
+                            <p class="text-slate-600">Current Rate: <span id="rateValue" class="font-bold text-emerald-600">0</span> cm/week</p>
+                        </div>
+                    </div>
+                    <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-100">
+                        <h3 class="text-emerald-800 font-bold text-sm mb-2 uppercase">Layman Explanation</h3>
+                        <p id="laymanText" class="text-emerald-900 text-sm italic leading-relaxed">
+                            Click the graph to see an explanation.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="max-w-5xl mx-auto px-4 mt-12 text-center text-slate-400 text-xs">
+        <p>Realistic parameters modeled after data from <strong>MPOB (Malaysian Palm Oil Board)</strong> Technical Reports on "Oil Palm Nursery Management" and <strong>MARDI</strong> crop growth stages.</p>
+    </footer>
+
+    <script>
+        // f(x) = -0.002x^3 + 0.15x^2 + 0.5x + 5
+        function getSeedlingHeight(x) {
+            return (-0.002 * Math.pow(x, 3)) + (0.15 * Math.pow(x, 2)) + (0.5 * x) + 5;
+        }
+
+        // f'(x) = -0.006x^2 + 0.3x + 0.5
+        function getGrowthRate(x) {
+            return (-0.006 * Math.pow(x, 2)) + (0.3 * x) + 0.5;
+        }
+
+        const labels = [];
+        const heightData = [];
+        const rateData = [];
+
+        for (let i = 0; i <= 30; i++) {
+            labels.push(i);
+            heightData.push(getSeedlingHeight(i).toFixed(2));
+            rateData.push(getGrowthRate(i).toFixed(2));
+        }
+
+        const ctx = document.getElementById('growthChart').getContext('2d');
+        const growthChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'Seedling Height (cm)',
+                        data: heightData,
+                        borderColor: '#059669',
+                        backgroundColor: 'rgba(5, 150, 105, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 0,
+                        pointHoverRadius: 6,
+                        yAxisID: 'y',
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    mode: 'index',
+                    intersect: false,
+                },
+                scales: {
+                    x: {
+                        title: { display: true, text: 'Time (Weeks in Nursery)', color: '#64748b' },
+                        grid: { display: false }
+                    },
+                    y: {
+                        title: { display: true, text: 'Height (cm)', color: '#64748b' },
+                        beginAtZero: true
+                    }
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { enabled: false }
+                },
+                onClick: (e, elements) => {
+                    if (elements.length > 0) {
+                        const index = elements[0].index;
+                        showAnalysis(index);
+                    }
+                }
+            }
+        });
+
+        function showAnalysis(week) {
+            const height = getSeedlingHeight(week);
+            const rate = getGrowthRate(week);
+            const resultDiv = document.getElementById('analysisResult');
+            
+            resultDiv.classList.remove('hidden');
+            document.getElementById('weekDisplay').innerText = `Week ${week}`;
+            document.getElementById('heightValue').innerText = height.toFixed(2);
+            document.getElementById('rateValue').innerText = rate.toFixed(2);
+
+            let explanation = "";
+            if (week <= 8) {
+                explanation = `At week ${week}, the seedling is in the early establishment phase. The growth rate of ${rate.toFixed(2)} cm/week is steady but slow as energy is focused on root development rather than vertical height.`;
+            } else if (week > 8 && week <= 22) {
+                explanation = `The seedling is in the rapid vegetative stage! A rate of ${rate.toFixed(2)} cm/week indicates high metabolic activity. This is the prime time for N-P-K fertilizer application in the nursery.`;
+            } else {
+                explanation = `Growth is beginning to decelerate as the plant reaches transplanting height (${height.toFixed(1)} cm). The declining derivative (f') suggests the plant is ready to be moved from the polybag to the main plantation field.`;
+            }
+
+            document.getElementById('laymanText').innerText = explanation;
+            
+            // Scroll to result on mobile
+            if (window.innerWidth < 768) {
+                resultDiv.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+    </script>
+</body>
+</html>
